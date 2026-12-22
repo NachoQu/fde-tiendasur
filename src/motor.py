@@ -35,8 +35,10 @@ def campos_que_fallaron(e: ValidationError) -> list[dict]:
              "mensaje": err["msg"]} for err in e.errors()]
 
 
-def motor(entrada: Entrada, proveedor: Proveedor) -> dict:
-    mensajes = [{"role": "user", "content": USUARIO.format(**entrada.model_dump(mode="json"))}]
+def motor(entrada: Entrada, proveedor: Proveedor, sistema: str = SISTEMA,
+          usuario: str = USUARIO, **extra) -> dict:
+    """El RAG (PE3) usa el mismo motor con otro prompt y los fragmentos recuperados en `extra`."""
+    mensajes = [{"role": "user", "content": usuario.format(**entrada.model_dump(mode="json"), **extra)}]
     tokens_entrada = tokens_salida = 0
     costo = costo_ref = 0.0
     errores: list[dict] = []
@@ -50,7 +52,7 @@ def motor(entrada: Entrada, proveedor: Proveedor) -> dict:
 
     for intento in range(1, MAX_INTENTOS + 1):
         try:
-            r = proveedor.llamar(SISTEMA, mensajes)
+            r = proveedor.llamar(sistema, mensajes)
         except ErrorProveedor as e:
             log.error("error de la API (%s): %s", e.tipo, e.detalle)
             return {"error": {"tipo": e.tipo, "detalle": e.detalle, "intentos": intento},
