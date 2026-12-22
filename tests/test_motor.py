@@ -9,7 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from contrato import Entrada, Salida  # noqa: E402
 from motor import motor  # noqa: E402
-from proveedores import ErrorProveedor, ProveedorSimulado, costo_usd  # noqa: E402
+from proveedores import (ErrorProveedor, ProveedorConRespaldo, ProveedorSimulado,  # noqa: E402
+                         costo_usd)
 
 ENTRADA = Entrada(consulta="¿Cuánto debo de este mes?", cliente_id="CLI-0042", canal="whatsapp")
 VALIDA = json.dumps({"categoria": "saldo", "respuesta_sugerida": "Te confirmamos el saldo hoy mismo.",
@@ -73,3 +74,25 @@ def test_costo_con_precios_publicados():
     assert costo_usd("modelo-desconocido", 100, 100) == 0.0
     assert costo_usd("z-ai/glm-5.3:free", 1_000_000, 0) == 0.0
     assert costo_usd("z-ai/glm-5.3:free", 1_000_000, 0, referencia=True) == pytest.approx(0.077)
+
+
+def test_si_un_modelo_se_cae_pasa_al_siguiente():
+    caido = ProveedorSimulado(errores=[ErrorProveedor("limite_de_uso", "429")], modelo="a:free")
+    sano = ProveedorSimulado([VALIDA], modelo="b:free")
+    r = motor(ENTRADA, ProveedorConRespaldo([caido, sano]))
+    assert r["modelo"] == "b:free" and r["salida"]["categoria"] == "saldo"
+
+
+def test_si_se_caen_todos_el_error_lista_cada_modelo():
+    caidos = [ProveedorSimulado(errores=[ErrorProveedor("api_503", "caído")], modelo=m)
+              for m in ("a:free", "b:free")]
+    r = motor(ENTRADA, ProveedorConRespaldo(caidos))
+    assert r["error"]["tipo"] == "todos_los_modelos_fallaron"
+    assert "a:free: api_503" in r["error"]["detalle"] and "b:free" in r["error"]["detalle"]
+
+
+def test_credenciales_no_prueba_otro_modelo():
+    sin_clave = ProveedorSimulado(errores=[ErrorProveedor("credenciales", "401")], modelo="a:free")
+    otro = ProveedorSimulado([VALIDA], modelo="b:free")
+    r = motor(ENTRADA, ProveedorConRespaldo([sin_clave, otro]))
+    assert r["error"]["tipo"] == "credenciales" and otro.llamadas == 0

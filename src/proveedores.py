@@ -2,23 +2,40 @@
 cambiar de Anthropic a otro proveedor (o a uno simulado) no toca el resto."""
 
 import json
+import logging
 import os
 from dataclasses import dataclass
 from typing import Protocol
 
 from contrato import Categoria
 
+log = logging.getLogger("proveedores")
+
 # USD por millón de tokens: precios publicados por OpenRouter y Anthropic (dic-2026).
 # Las variantes ":free" de OpenRouter cuestan 0; para comparar se usa el precio de la versión paga.
 PRECIOS = {
     "z-ai/glm-5.3": (0.077, 1.554),
     "prime-intellect/intellect-4": (0.10, 0.40),
+    "nvidia/nemotron-3.5-super-vl": (0.15, 0.47),
+    "google/gemma-4-31b-it": (0.20, 0.40),
     "openai/gpt-5-nano": (0.05, 0.40),
     "openai/gpt-oss-120b": (0.09, 0.36),
     "claude-opus-5-5": (4.00, 20.00),
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-haiku-5-5": (0.10, 0.50),
 }
+
+# Cadena de modelos gratis: si uno se cae o está saturado, se pasa al siguiente.
+# Los tres primeros soportan salida estructurada; Gemma solo modo JSON (Pydantic igual valida).
+MODELOS_GRATIS = [
+    "z-ai/glm-5.3:free",
+    "prime-intellect/intellect-4:free",
+    "nvidia/nemotron-3.5-super-vl:free",
+    "google/gemma-4-31b-it:free",
+]
+
+# Errores en los que tiene sentido probar con otro modelo. Credenciales no: la clave es la misma.
+ERRORES_CON_RESPALDO = ("limite_de_uso", "sin_conexion", "rechazo", "api_")
 
 # Esquema que se le pide al modelo. Fija tipos, enum y campos obligatorios;
 # los rangos y largos los controla Pydantic después (ver contrato.Salida).
@@ -134,7 +151,27 @@ class ProveedorOpenRouter:
             raise ErrorProveedor("rechazo", eleccion.message.refusal)
         uso = r.usage
         return Respuesta(eleccion.message.content or "", uso.prompt_tokens if uso else 0,
-                         uso.completion_tokens if uso else 0, self.modelo)
+                         uso.completion_tokens if uso else 0, self.modelo)  # modelo pedido: OpenRouter puede devolver un alias
+
+
+class ProveedorConRespaldo:
+    """Prueba los proveedores en orden y pasa al siguiente si el actual falla."""
+
+    def __init__(self, proveedores: list):
+        self.proveedores = proveedores
+        self.modelo = " > ".join(p.modelo for p in proveedores)
+
+    def llamar(self, sistema: str, mensajes: list[dict]) -> Respuesta:
+        fallos = []
+        for p in self.proveedores:
+            try:
+                return p.llamar(sistema, mensajes)
+            except ErrorProveedor as e:
+                if not e.tipo.startswith(ERRORES_CON_RESPALDO):
+                    raise
+                log.warning("%s falló (%s), pruebo el siguiente modelo", p.modelo, e.tipo)
+                fallos.append(f"{p.modelo}: {e.tipo}")
+        raise ErrorProveedor("todos_los_modelos_fallaron", "; ".join(fallos))
 
 
 class ProveedorSimulado:
@@ -142,7 +179,9 @@ class ProveedorSimulado:
 
     modelo = "simulado"
 
-    def __init__(self, textos: list[str] | None = None, errores: list | None = None):
+    def __init__(self, textos: list[str] | None = None, errores: list | None = None,
+                 modelo: str = "simulado"):
+        self.modelo = modelo
         self.textos = list(textos or [json.dumps({
             "categoria": "saldo",
             "respuesta_sugerida": "Hola, ya le pedimos a administración tu saldo actualizado y te lo mandamos hoy.",
