@@ -194,9 +194,11 @@ class ProveedorSimulado:
         })])
         self.errores = list(errores or [])
         self.llamadas = 0
+        self.prompts: list[str] = []  # todo lo que se le mandó al modelo, para los tests de permisos
 
     def llamar(self, sistema: str, mensajes: list[dict]) -> Respuesta:
         self.llamadas += 1
+        self.prompts.append(sistema + "\n" + "\n".join(m["content"] for m in mensajes))
         if self.errores:
             raise self.errores.pop(0)
         texto = self.textos.pop(0) if len(self.textos) > 1 else self.textos[0]

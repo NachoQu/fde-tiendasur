@@ -1,0 +1,18 @@
+$ python src/rag.py responder "¿Hacen envíos a domicilio a Ushuaia?"
+INFO rag: sin evidencia suficiente: se deriva a una persona
+{
+  "salida": {
+    "categoria": "otra",
+    "respuesta_sugerida": "Gracias por tu consulta. No tengo información sobre ese tema, así que se la paso a administración para que te responda una persona.",
+    "requiere_humano": true,
+    "confianza": 0.0
+  },
+  "fuentes": [],
+  "motivo": "sin_evidencia",
+  "tokens": {
+    "entrada": 0,
+    "salida": 0
+  },
+  "costo_usd": 0.0,
+  "latencia_ms": 0.0
+}

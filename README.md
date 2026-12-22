@@ -29,13 +29,41 @@ Opciones de `motor.py`: `--cliente CLI-0042` y `--canal whatsapp|mail`.
 ```
 src/
   contrato.py     Entrada y Salida (Pydantic) con sus reglas de validación
-  prompts.py      plantillas del prompt de sistema, del usuario y de la corrección
+  prompts.py      plantillas del prompt (motor y RAG) y de la corrección
   proveedores.py  OpenRouter, Anthropic y simulado con la misma interfaz, más los precios
   motor.py        orquesta: llama, valida, reintenta una vez, mide
-  medir.py        corre las 5 consultas y escribe resultados/medicion.md
-tests/            12 tests con el proveedor simulado
-resultados/       salida de la última medición
+  medir.py        corre las 5 consultas de la PE2 y escribe resultados/medicion.md
+  rag.py          PE3: ingesta, búsqueda híbrida con permisos por rol y respuesta con fuentes
+  medir_rag.py    PE3: top-k de las 10 preguntas con las dos configuraciones de fragmentado
+documentos/       los 8 documentos del caso, cada uno con los roles que pueden leerlo
+preguntas_prueba.json  10 preguntas con su documento esperado (6 normales, 2 sin respuesta, 2 restringidas)
+tests/            tests con el proveedor simulado y una base en memoria (sin API key)
+resultados/       salidas de las mediciones y de las corridas
 ```
+
+## RAG con permisos (PE3)
+
+```bash
+python src/rag.py ingestar                                  # un comando: indexa las dos configuraciones
+python src/rag.py buscar "¿Cuánto sale el TS-2208?"          # híbrida, como cliente
+python src/rag.py buscar "¿Cuánto sale el TS-2208?" --solo-vectorial
+python src/rag.py buscar "Frigorífica Austral" --rol administracion
+python src/rag.py responder "¿Cuál es el alias para transferir?"   # Salida + fuentes
+python src/medir_rag.py                                     # top-k con las dos configuraciones
+```
+
+- **Documentos:** `documentos/*.md`, con un encabezado `titulo` y `roles`. Son documentos de ejemplo
+  armados a partir de la ficha de la PE1 (Tienda Sur es el caso del curso). Roles: `cliente`,
+  `administracion` y `direccion`.
+- **Ingesta:** limpia el markdown, corta por oraciones sin partirlas y guarda en ChromaDB (`chroma_db/`,
+  ignorada por git) cada fragmento con `documento`, `seccion`, `roles` y un booleano `rol_<rol>`.
+- **Permisos antes de buscar:** el filtro `where={"rol_<rol>": True}` va en la consulta a Chroma, y el
+  corpus de BM25 se arma solo con lo que ese rol puede leer. Lo restringido nunca se recupera, así que
+  tampoco llega al prompt (lo prueban los tests).
+- **Búsqueda híbrida:** vectorial (embeddings locales de Chroma, all-MiniLM-L6-v2) + BM25, fusionadas con
+  Reciprocal Rank Fusion.
+- **Sin evidencia suficiente** (distancia > 0,42, BM25 < 3 y ningún código de la consulta en los
+  fragmentos) no se llama al modelo: devuelve `requiere_humano = true`.
 
 ## Contrato
 

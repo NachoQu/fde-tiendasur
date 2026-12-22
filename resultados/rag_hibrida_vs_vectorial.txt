@@ -1,0 +1,30 @@
+$ python src/rag.py buscar "¿Cuánto sale el TS-2208?" -k 3 --solo-vectorial
+0.4848  medios_de_pago#01                      dist=0.5152  bm25=None
+0.4742  planes_y_aumentos#02                   dist=0.5258  bm25=None
+0.4698  vencimientos_y_recargos#01             dist=0.5302  bm25=None
+evidencia suficiente: sí
+$ python src/rag.py buscar "¿Cuánto sale el TS-2208?" -k 3
+0.0325  planes_y_aumentos#02                   dist=0.5258  bm25=1.606
+0.0164  medios_de_pago#01                      dist=0.5152  bm25=None
+0.0159  vencimientos_y_recargos#01             dist=0.5302  bm25=None
+evidencia suficiente: sí
+$ python src/rag.py buscar "¿Cuánto cuesta el Noblex de 50?" -k 3 --solo-vectorial
+0.4767  vencimientos_y_recargos#01             dist=0.5233  bm25=None
+0.4410  medios_de_pago#01                      dist=0.559  bm25=None
+0.4407  vencimientos_y_recargos#02             dist=0.5593  bm25=None
+evidencia suficiente: no
+$ python src/rag.py buscar "¿Cuánto cuesta el Noblex de 50?" -k 3
+0.0315  planes_y_aumentos#02                   dist=0.6863  bm25=3.212
+0.0164  vencimientos_y_recargos#01             dist=0.5233  bm25=None
+0.0161  medios_de_pago#01                      dist=0.559  bm25=None
+evidencia suficiente: sí
+$ python src/rag.py buscar "Frigorífica Austral" --rol administracion -k 3 --solo-vectorial
+0.2954  procedimiento_cobranzas#02             dist=0.7046  bm25=None
+0.2848  planes_y_aumentos#02                   dist=0.7152  bm25=None
+0.2836  medios_de_pago#01                      dist=0.7164  bm25=None
+evidencia suficiente: no
+$ python src/rag.py buscar "Frigorífica Austral" --rol administracion -k 3
+0.0311  ordenes_de_pago_proveedores#01         dist=0.8092  bm25=3.758
+0.0164  procedimiento_cobranzas#02             dist=0.7046  bm25=None
+0.0161  planes_y_aumentos#02                   dist=0.7152  bm25=None
+evidencia suficiente: sí
