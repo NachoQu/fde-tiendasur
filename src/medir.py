@@ -3,8 +3,8 @@
 Uso: python src/medir.py              (deja resultados/medicion.md y resultados/medicion.json)
      python src/medir.py --desde-json  (rearma la tabla con medicion.json, sin llamar al modelo)
 
-Dos columnas distintas: "¿Salida válida?" dice si la respuesta cumplió el contrato de datos;
-"¿Hizo lo correcto?" la compara con lo que se esperaba para esa consulta.
+"¿Validó?" dice si la respuesta cumplió el contrato de datos; debajo de la tabla, "Hizo lo correcto"
+la compara con lo que se esperaba para esa consulta.
 """
 
 import json
@@ -70,27 +70,28 @@ def main():
     evaluaciones = [evaluar(f["n"], f.get("salida")) for f in filas]
     correctas = sum(1 for bien, _ in evaluaciones if bien)
 
-    lineas = ["| # | Consulta | ¿Salida válida? | Categoría | Humano | ¿Hizo lo correcto? | Tokens (ent / sal) | Costo USD (ref. pago) | Latencia ms |",
-              "|---|---|---|---|---|---|---|---|---|"]
-    for f, (_, texto) in zip(filas, evaluaciones):
-        s = f.get("salida", {})
+    # Columnas exactas de la consigna de la PE2.
+    lineas = ["| # | Consulta | ¿Validó? | Tokens (entrada / salida) | Costo USD | Latencia ms |",
+              "|---|---|---|---|---|---|"]
+    for f in filas:
         lineas.append(
-            f"| {f['n']} | {f['consulta']} | {'Sí' if s else 'No'}"
+            f"| {f['n']} | {f['consulta']} | {'Sí' if 'salida' in f else 'No'}"
             f"{' (' + str(f.get('intentos')) + ' intentos)' if f.get('intentos', 1) > 1 else ''} | "
-            f"{s.get('categoria', f.get('error', {}).get('tipo', ''))} | "
-            f"{'Sí' if s.get('requiere_humano') else ('No' if s else '-')} | {texto} | "
-            f"{f['tokens']['entrada']} / {f['tokens']['salida']} | {f['costo_usd']:.4f} ({f['costo_referencia_usd']:.5f}) | {f['latencia_ms']:.0f} |")
+            f"{f['tokens']['entrada']} / {f['tokens']['salida']} | {f['costo_usd']:.4f} | {f['latencia_ms']:.0f} |")
     lineas.append(
-        f"| | **Promedio** | {len(ok)}/{n} | | {sin_humano}/{n} sin humano | {correctas}/{n} | "
+        f"| | **Promedio** | {len(ok)}/{n} | "
         f"{prom(lambda f: f['tokens']['entrada']):.0f} / {prom(lambda f: f['tokens']['salida']):.0f} | "
-        f"{prom(lambda f: f['costo_usd']):.4f} ({prom(lambda f: f['costo_referencia_usd']):.5f}) | {prom(lambda f: f['latencia_ms']):.0f} |")
+        f"{prom(lambda f: f['costo_usd']):.4f} | {prom(lambda f: f['latencia_ms']):.0f} |")
     lineas += ["",
                f"- Latencia promedio contra la meta de la Historia 1 (< {META_LATENCIA_MS} ms): "
                f"{'cumple' if prom(lambda f: f['latencia_ms']) < META_LATENCIA_MS else 'no cumple'}.",
                f"- Resueltas sin humano: {sin_humano}/{n} = {sin_humano / n:.0%} "
                f"(meta del KPI técnico: ≥ {META_DEFLEXION:.0%}; la muestra incluye a propósito "
                "una confusa y una fuera de tema, que deben ir a una persona).",
-               f"- Hizo lo correcto (categoría y derivación esperadas): {correctas}/{n}."]
+               f"- Costo de referencia con la versión paga del mismo modelo: USD "
+               f"{prom(lambda f: f['costo_referencia_usd']):.5f} promedio por consulta.",
+               f"- Hizo lo correcto (categoría y derivación esperadas): {correctas}/{n}. "
+               + " ".join(f"{f['n']}: {texto}." for f, (_, texto) in zip(filas, evaluaciones))]
 
     out.mkdir(exist_ok=True)
     (out / "medicion.md").write_text("\n".join(lineas) + "\n")
