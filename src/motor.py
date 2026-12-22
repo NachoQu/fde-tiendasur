@@ -21,7 +21,7 @@ from pydantic import ValidationError
 
 from contrato import Canal, Entrada, Salida
 from prompts import CORRECCION, SISTEMA, USUARIO
-from proveedores import (ErrorProveedor, Proveedor, ProveedorAnthropic,
+from proveedores import (ErrorProveedor, Proveedor, ProveedorAnthropic, ProveedorOpenRouter,
                          ProveedorSimulado, costo_usd)
 
 MAX_INTENTOS = 2  # el original y un reintento
@@ -89,8 +89,10 @@ def crear_proveedor(simulado: bool, fallas: int = 0) -> Proveedor:
         return ProveedorSimulado([SALIDA_INVALIDA] * fallas + [valida])
     if simulado:
         return ProveedorSimulado()
-    return ProveedorAnthropic(modelo=os.getenv("MODELO", "claude-opus-5-5"),
-                              effort=os.getenv("EFFORT", "low"))
+    if os.getenv("PROVEEDOR", "openrouter") == "anthropic":
+        return ProveedorAnthropic(modelo=os.getenv("MODELO") or "claude-opus-5-5",
+                                  effort=os.getenv("EFFORT") or "low")
+    return ProveedorOpenRouter(modelo=os.getenv("MODELO") or "openai/gpt-5-nano")
 
 
 def main() -> int:

@@ -1,7 +1,7 @@
 # fde-tiendasur
 
 Motor LLM de Tienda Sur, del curso Forward Deployed Engineer (Coderhouse). Recibe la consulta de
-un cliente, la clasifica con Claude, valida la respuesta contra un contrato de Pydantic y
+un cliente, la clasifica con un modelo de lenguaje (por defecto `openai/gpt-5-nano` vía OpenRouter; también funciona con Claude), valida la respuesta contra un contrato de Pydantic y
 devuelve el resultado con los tokens, el costo en USD y la latencia.
 
 ## Cómo correrlo desde un clon limpio
@@ -11,7 +11,7 @@ git clone https://github.com/NachoQu/fde-tiendasur.git
 cd fde-tiendasur
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env          # y completá ANTHROPIC_API_KEY
+cp .env.example .env          # y completá OPENROUTER_API_KEY
 ```
 
 ```bash
@@ -30,7 +30,7 @@ Opciones de `motor.py`: `--cliente CLI-0042` y `--canal whatsapp|mail`.
 src/
   contrato.py     Entrada y Salida (Pydantic) con sus reglas de validación
   prompts.py      plantillas del prompt de sistema, del usuario y de la corrección
-  proveedores.py  llamada a Anthropic, precios y proveedor simulado (misma interfaz)
+  proveedores.py  OpenRouter, Anthropic y simulado con la misma interfaz, más los precios
   motor.py        orquesta: llama, valida, reintenta una vez, mide
   medir.py        corre las 5 consultas y escribe resultados/medicion.md
 tests/            9 tests con el proveedor simulado
@@ -58,5 +58,9 @@ resultados/       salida de la última medición
   esos errores y, si vuelve a fallar, se devuelve `{"error": {"tipo": "salida_invalida", "campos": [...]}}`.
 - **Errores de la API:** límite de uso, credenciales, falta de conexión o error del servidor
   vuelven como `{"error": {"tipo": "limite_de_uso" | "credenciales" | "sin_conexion" | "api_5xx", ...}}`.
-- **Rechazo del modelo:** el pedido usa los *fallbacks* del lado del servidor; si igual se
-  rechaza, vuelve `{"error": {"tipo": "rechazo"}}`.
+- **Rechazo del modelo:** vuelve `{"error": {"tipo": "rechazo"}}`.
+
+## Cambiar de proveedor
+
+En `.env`: `PROVEEDOR=openrouter` (por defecto) o `PROVEEDOR=anthropic`, y `MODELO=` para elegir
+el modelo. El motor no cambia: solo conoce la interfaz `llamar` de `proveedores.py`.

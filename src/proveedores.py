@@ -2,13 +2,16 @@
 cambiar de Anthropic a otro proveedor (o a uno simulado) no toca el resto."""
 
 import json
+import os
 from dataclasses import dataclass
 from typing import Protocol
 
 from contrato import Categoria
 
-# USD por millón de tokens (precios publicados de Anthropic, dic-2026).
+# USD por millón de tokens: precios publicados por OpenRouter y Anthropic (dic-2026).
 PRECIOS = {
+    "openai/gpt-5-nano": (0.05, 0.40),
+    "openai/gpt-oss-120b": (0.09, 0.36),
     "claude-opus-5-5": (4.00, 20.00),
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-haiku-5-5": (0.10, 0.50),
@@ -89,6 +92,46 @@ class ProveedorAnthropic:
             raise ErrorProveedor("rechazo", "el modelo declinó responder")
         texto = next((b.text for b in r.content if b.type == "text"), "")
         return Respuesta(texto, r.usage.input_tokens, r.usage.output_tokens, r.model)
+
+
+class ProveedorOpenRouter:
+    """Modelos de OpenAI (y otros) vía OpenRouter, con la API compatible con OpenAI."""
+
+    def __init__(self, modelo: str = "openai/gpt-5-nano"):
+        import openai  # import acá: los tests y el modo simulado no lo necesitan
+
+        self._openai = openai
+        self.cliente = openai.OpenAI(base_url="https://openrouter.ai/api/v1",
+                                     api_key=os.getenv("OPENROUTER_API_KEY") or "sin-clave",
+                                     max_retries=1)
+        self.modelo = modelo
+
+    def llamar(self, sistema: str, mensajes: list[dict]) -> Respuesta:
+        o = self._openai
+        try:
+            r = self.cliente.chat.completions.create(
+                model=self.modelo,
+                messages=[{"role": "system", "content": sistema}, *mensajes],
+                response_format={"type": "json_schema", "json_schema": {
+                    "name": "salida", "strict": True, "schema": ESQUEMA_SALIDA}},
+            )
+        except o.RateLimitError as e:
+            raise ErrorProveedor("limite_de_uso", e.message) from e
+        except o.AuthenticationError as e:
+            raise ErrorProveedor("credenciales", "API key inválida o ausente") from e
+        except o.APIConnectionError as e:  # incluye timeouts
+            raise ErrorProveedor("sin_conexion", str(e)) from e
+        except o.APIStatusError as e:
+            raise ErrorProveedor(f"api_{e.status_code}", e.message) from e
+
+        if not r.choices:
+            raise ErrorProveedor("api_sin_respuesta", "la API no devolvió ninguna opción")
+        eleccion = r.choices[0]
+        if getattr(eleccion.message, "refusal", None):
+            raise ErrorProveedor("rechazo", eleccion.message.refusal)
+        uso = r.usage
+        return Respuesta(eleccion.message.content or "", uso.prompt_tokens if uso else 0,
+                         uso.completion_tokens if uso else 0, self.modelo)
 
 
 class ProveedorSimulado:
