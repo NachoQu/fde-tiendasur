@@ -17,6 +17,7 @@ cp .env.example .env          # y completá ANTHROPIC_API_KEY
 ```bash
 python src/motor.py "Hola, ¿cuánto debo de este mes?"            # una consulta
 python src/motor.py --simulado "Hola, ¿cuánto debo?"              # sin API key
+python src/motor.py --simular-fallas 2 "Hola, ¿cuánto debo?"      # demo: reintento y error estructurado
 python src/medir.py                                               # las 5 consultas de la medición
 pytest                                                            # tests, sin API key
 ```

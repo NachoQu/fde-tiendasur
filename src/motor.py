@@ -6,6 +6,7 @@ contra el contrato y devuelve la salida junto con tokens, costo y latencia.
 Uso:
     python src/motor.py "¿Cuánto debo de este mes?"
     python src/motor.py --simulado "¿Cuánto debo?"     # sin API key
+    python src/motor.py --simular-fallas 2 "¿Cuánto debo?"  # demo del reintento y el error
 """
 
 import argparse
@@ -76,7 +77,16 @@ def motor(entrada: Entrada, proveedor: Proveedor) -> dict:
             **medicion()}
 
 
-def crear_proveedor(simulado: bool) -> Proveedor:
+# Respuesta que no cumple el contrato: borrador muy corto y confianza fuera de rango.
+SALIDA_INVALIDA = json.dumps({"categoria": "saldo", "respuesta_sugerida": "ok",
+                              "requiere_humano": False, "confianza": 1.7})
+
+
+def crear_proveedor(simulado: bool, fallas: int = 0) -> Proveedor:
+    if fallas:
+        # Demostración del manejo de errores: las primeras `fallas` respuestas son inválidas.
+        valida = ProveedorSimulado().textos[0]
+        return ProveedorSimulado([SALIDA_INVALIDA] * fallas + [valida])
     if simulado:
         return ProveedorSimulado()
     return ProveedorAnthropic(modelo=os.getenv("MODELO", "claude-opus-5-5"),
@@ -91,6 +101,8 @@ def main() -> int:
     p.add_argument("--cliente", default="CLI-0042")
     p.add_argument("--canal", default="whatsapp", choices=[c.value for c in Canal])
     p.add_argument("--simulado", action="store_true", help="no llama a la API")
+    p.add_argument("--simular-fallas", type=int, choices=[1, 2], default=0,
+                   help="demo sin API: 1 = falla y se recupera al reintentar, 2 = falla dos veces")
     args = p.parse_args()
 
     try:
@@ -101,7 +113,7 @@ def main() -> int:
                          ensure_ascii=False, indent=2))
         return 2
 
-    resultado = motor(entrada, crear_proveedor(args.simulado))
+    resultado = motor(entrada, crear_proveedor(args.simulado, args.simular_fallas))
     print(json.dumps(resultado, ensure_ascii=False, indent=2))
     return 1 if "error" in resultado else 0
 
