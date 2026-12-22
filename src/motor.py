@@ -37,13 +37,14 @@ def campos_que_fallaron(e: ValidationError) -> list[dict]:
 def motor(entrada: Entrada, proveedor: Proveedor) -> dict:
     mensajes = [{"role": "user", "content": USUARIO.format(**entrada.model_dump(mode="json"))}]
     tokens_entrada = tokens_salida = 0
-    costo = 0.0
+    costo = costo_ref = 0.0
     errores: list[dict] = []
     inicio = time.perf_counter()
 
     def medicion() -> dict:
         return {"tokens": {"entrada": tokens_entrada, "salida": tokens_salida},
                 "costo_usd": round(costo, 6),
+                "costo_referencia_usd": round(costo_ref, 6),
                 "latencia_ms": round((time.perf_counter() - inicio) * 1000, 1)}
 
     for intento in range(1, MAX_INTENTOS + 1):
@@ -57,6 +58,7 @@ def motor(entrada: Entrada, proveedor: Proveedor) -> dict:
         tokens_entrada += r.tokens_entrada
         tokens_salida += r.tokens_salida
         costo += costo_usd(r.modelo, r.tokens_entrada, r.tokens_salida)
+        costo_ref += costo_usd(r.modelo, r.tokens_entrada, r.tokens_salida, referencia=True)
 
         try:
             salida = Salida.model_validate_json(r.texto)
@@ -92,7 +94,7 @@ def crear_proveedor(simulado: bool, fallas: int = 0) -> Proveedor:
     if os.getenv("PROVEEDOR", "openrouter") == "anthropic":
         return ProveedorAnthropic(modelo=os.getenv("MODELO") or "claude-opus-5-5",
                                   effort=os.getenv("EFFORT") or "low")
-    return ProveedorOpenRouter(modelo=os.getenv("MODELO") or "openai/gpt-5-nano")
+    return ProveedorOpenRouter(modelo=os.getenv("MODELO") or "z-ai/glm-5.3:free")
 
 
 def main() -> int:

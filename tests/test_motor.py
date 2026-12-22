@@ -71,3 +71,5 @@ def test_error_de_api_es_estructurado():
 def test_costo_con_precios_publicados():
     assert costo_usd("claude-opus-5-5", 1_000_000, 1_000_000) == pytest.approx(24.0)
     assert costo_usd("modelo-desconocido", 100, 100) == 0.0
+    assert costo_usd("z-ai/glm-5.3:free", 1_000_000, 0) == 0.0
+    assert costo_usd("z-ai/glm-5.3:free", 1_000_000, 0, referencia=True) == pytest.approx(0.077)

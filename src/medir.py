@@ -39,7 +39,7 @@ def main():
     prom = lambda k: sum(k(f) for f in filas) / n
     sin_humano = sum(1 for f in ok if not f["salida"]["requiere_humano"])
 
-    lineas = ["| # | Consulta | ¿Validó? | Categoría | Humano | Tokens (ent / sal) | Costo USD | Latencia ms |",
+    lineas = ["| # | Consulta | ¿Validó? | Categoría | Humano | Tokens (ent / sal) | Costo USD (ref. pago) | Latencia ms |",
               "|---|---|---|---|---|---|---|---|"]
     for f in filas:
         s = f.get("salida", {})
@@ -48,11 +48,11 @@ def main():
             f"{' (' + str(f.get('intentos')) + ' intentos)' if f.get('intentos', 1) > 1 else ''} | "
             f"{s.get('categoria', f.get('error', {}).get('tipo', ''))} | "
             f"{'Sí' if s.get('requiere_humano') else ('No' if s else '-')} | "
-            f"{f['tokens']['entrada']} / {f['tokens']['salida']} | {f['costo_usd']:.4f} | {f['latencia_ms']:.0f} |")
+            f"{f['tokens']['entrada']} / {f['tokens']['salida']} | {f['costo_usd']:.4f} ({f['costo_referencia_usd']:.5f}) | {f['latencia_ms']:.0f} |")
     lineas.append(
         f"| | **Promedio** | {len(ok)}/{n} | | {sin_humano}/{n} sin humano | "
         f"{prom(lambda f: f['tokens']['entrada']):.0f} / {prom(lambda f: f['tokens']['salida']):.0f} | "
-        f"{prom(lambda f: f['costo_usd']):.4f} | {prom(lambda f: f['latencia_ms']):.0f} |")
+        f"{prom(lambda f: f['costo_usd']):.4f} ({prom(lambda f: f['costo_referencia_usd']):.5f}) | {prom(lambda f: f['latencia_ms']):.0f} |")
     lineas += ["",
                f"- Latencia promedio contra la meta de la Historia 1 (< {META_LATENCIA_MS} ms): "
                f"{'cumple' if prom(lambda f: f['latencia_ms']) < META_LATENCIA_MS else 'no cumple'}.",

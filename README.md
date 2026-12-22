@@ -1,7 +1,7 @@
 # fde-tiendasur
 
 Motor LLM de Tienda Sur, del curso Forward Deployed Engineer (Coderhouse). Recibe la consulta de
-un cliente, la clasifica con un modelo de lenguaje (por defecto `openai/gpt-5-nano` vía OpenRouter; también funciona con Claude), valida la respuesta contra un contrato de Pydantic y
+un cliente, la clasifica con un modelo de lenguaje (por defecto `z-ai/glm-5.3:free` vía OpenRouter; también funciona con Claude), valida la respuesta contra un contrato de Pydantic y
 devuelve el resultado con los tokens, el costo en USD y la latencia.
 
 ## Cómo correrlo desde un clon limpio

@@ -9,7 +9,10 @@ from typing import Protocol
 from contrato import Categoria
 
 # USD por millón de tokens: precios publicados por OpenRouter y Anthropic (dic-2026).
+# Las variantes ":free" de OpenRouter cuestan 0; para comparar se usa el precio de la versión paga.
 PRECIOS = {
+    "z-ai/glm-5.3": (0.077, 1.554),
+    "prime-intellect/intellect-4": (0.10, 0.40),
     "openai/gpt-5-nano": (0.05, 0.40),
     "openai/gpt-oss-120b": (0.09, 0.36),
     "claude-opus-5-5": (4.00, 20.00),
@@ -97,7 +100,7 @@ class ProveedorAnthropic:
 class ProveedorOpenRouter:
     """Modelos de OpenAI (y otros) vía OpenRouter, con la API compatible con OpenAI."""
 
-    def __init__(self, modelo: str = "openai/gpt-5-nano"):
+    def __init__(self, modelo: str = "z-ai/glm-5.3:free"):
         import openai  # import acá: los tests y el modo simulado no lo necesitan
 
         self._openai = openai
@@ -157,6 +160,12 @@ class ProveedorSimulado:
         return Respuesta(texto, 120, 40, self.modelo)
 
 
-def costo_usd(modelo: str, tokens_entrada: int, tokens_salida: int) -> float:
+def costo_usd(modelo: str, tokens_entrada: int, tokens_salida: int,
+              referencia: bool = False) -> float:
+    """Costo real. Con referencia=True, lo que costaría la versión paga del mismo modelo."""
+    if modelo.endswith(":free"):
+        if not referencia:
+            return 0.0
+        modelo = modelo.removesuffix(":free")
     entrada, salida = PRECIOS.get(modelo, (0.0, 0.0))
     return tokens_entrada / 1_000_000 * entrada + tokens_salida / 1_000_000 * salida
