@@ -1,0 +1,97 @@
+[
+  {
+    "n": 1,
+    "consulta": "Hola, quería saber cuánto debo de este mes y cuándo vence.",
+    "salida": {
+      "categoria": "saldo",
+      "respuesta_sugerida": "Hola, ¿cómo estás? Para decirte cuánto debés este mes y cuándo vence, administración va a chequear tu cuenta corriente y te confirma los datos en breve.",
+      "requiere_humano": false,
+      "confianza": 0.98
+    },
+    "intentos": 1,
+    "modelo": "nvidia/nemotron-3.5-super-vl:free",
+    "tokens": {
+      "entrada": 376,
+      "salida": 892
+    },
+    "costo_usd": 0.0,
+    "costo_referencia_usd": 0.000476,
+    "latencia_ms": 15560.1
+  },
+  {
+    "n": 2,
+    "consulta": "Me pueden reenviar la factura de noviembre? No me llegó al mail.",
+    "salida": {
+      "categoria": "comprobante",
+      "respuesta_sugerida": "Hola, te reenviamos la factura de noviembre a tu casilla de correo. Si no te llega en unos minutos, avisanos y lo revisamos.",
+      "requiere_humano": false,
+      "confianza": 0.98
+    },
+    "intentos": 1,
+    "modelo": "nvidia/nemotron-3.5-super-vl:free",
+    "tokens": {
+      "entrada": 374,
+      "salida": 551
+    },
+    "costo_usd": 0.0,
+    "costo_referencia_usd": 0.000315,
+    "latencia_ms": 7658.6
+  },
+  {
+    "n": 3,
+    "consulta": "¿Se puede pagar con transferencia o tiene que ser en efectivo?",
+    "salida": {
+      "categoria": "medio_pago",
+      "respuesta_sugerida": "¡Hola! Se puede pagar con transferencia, no tiene que ser necesariamente en efectivo. Si querés, te pasamos los datos de la cuenta para que hagas la transferencia.",
+      "requiere_humano": false,
+      "confianza": 0.95
+    },
+    "intentos": 1,
+    "modelo": "nvidia/nemotron-3.5-super-vl:free",
+    "tokens": {
+      "entrada": 372,
+      "salida": 625
+    },
+    "costo_usd": 0.0,
+    "costo_referencia_usd": 0.00035,
+    "latencia_ms": 8832.8
+  },
+  {
+    "n": 4,
+    "consulta": "che lo de la cuota y lo otro que me dijeron el otro día, al final cómo queda? porque no entiendo nada",
+    "salida": {
+      "categoria": "otra",
+      "respuesta_sugerida": "Hola! Desde administración vamos a revisar tu consulta sobre la cuota y lo que te comentaron el otro día, y te respondemos a la brevedad con la información exacta.",
+      "requiere_humano": true,
+      "confianza": 0.45
+    },
+    "intentos": 1,
+    "modelo": "nvidia/nemotron-3.5-super-vl:free",
+    "tokens": {
+      "entrada": 385,
+      "salida": 927
+    },
+    "costo_usd": 0.0,
+    "costo_referencia_usd": 0.000493,
+    "latencia_ms": 12473.5
+  },
+  {
+    "n": 5,
+    "consulta": "¿Me recomiendan alguna buena pizzería por la zona?",
+    "salida": {
+      "categoria": "otra",
+      "respuesta_sugerida": "Hola! En administración no manejamos recomendaciones de comercios, así que no te puedo ayudar con pizzerías. Si tenés alguna consulta sobre tu cuenta, saldo o pagos, quedamos a tu disposición.",
+      "requiere_humano": true,
+      "confianza": 1.0
+    },
+    "intentos": 1,
+    "modelo": "nvidia/nemotron-3.5-super-vl:free",
+    "tokens": {
+      "entrada": 372,
+      "salida": 560
+    },
+    "costo_usd": 0.0,
+    "costo_referencia_usd": 0.000319,
+    "latencia_ms": 8809.8
+  }
+]

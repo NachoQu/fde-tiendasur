@@ -1,0 +1,20 @@
+$ python src/motor.py "Hola, quería saber cuánto debo de este mes y cuándo vence."
+WARNING proveedores: z-ai/glm-5.3:free falló (limite_de_uso), pruebo el siguiente modelo
+WARNING proveedores: prime-intellect/intellect-4:free falló (limite_de_uso), pruebo el siguiente modelo
+{
+  "salida": {
+    "categoria": "saldo",
+    "respuesta_sugerida": "Hola, ¿cómo andás? Para saber el monto exacto de tu deuda y la fecha de vencimiento, te sugiero consultar con administración, ya que ellos confirman los datos de tu cuenta corriente. ¡Quedamos a tu disposición!",
+    "requiere_humano": false,
+    "confianza": 0.95
+  },
+  "intentos": 1,
+  "modelo": "nvidia/nemotron-3.5-super-vl:free",
+  "tokens": {
+    "entrada": 376,
+    "salida": 568
+  },
+  "costo_usd": 0.0,
+  "costo_referencia_usd": 0.000323,
+  "latencia_ms": 6950.8
+}

@@ -123,7 +123,7 @@ class ProveedorOpenRouter:
         self._openai = openai
         self.cliente = openai.OpenAI(base_url="https://openrouter.ai/api/v1",
                                      api_key=os.getenv("OPENROUTER_API_KEY") or "sin-clave",
-                                     max_retries=1)
+                                     max_retries=0)  # el respaldo es pasar de modelo
         self.modelo = modelo
 
     def llamar(self, sistema: str, mensajes: list[dict]) -> Respuesta:

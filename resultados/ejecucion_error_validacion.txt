@@ -1,0 +1,26 @@
+$ python src/motor.py --simular-fallas 2 "¿Cuánto debo de este mes?"
+WARNING motor: intento 1: salida inválida en respuesta_sugerida, confianza
+WARNING motor: intento 2: salida inválida en respuesta_sugerida, confianza
+{
+  "error": {
+    "tipo": "salida_invalida",
+    "campos": [
+      {
+        "campo": "respuesta_sugerida",
+        "mensaje": "String should have at least 20 characters"
+      },
+      {
+        "campo": "confianza",
+        "mensaje": "Input should be less than or equal to 1"
+      }
+    ],
+    "intentos": 2
+  },
+  "tokens": {
+    "entrada": 240,
+    "salida": 80
+  },
+  "costo_usd": 0.0,
+  "costo_referencia_usd": 0.0,
+  "latencia_ms": 0.6
+}

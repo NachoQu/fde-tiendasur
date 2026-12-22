@@ -1,0 +1,16 @@
+$ OPENROUTER_API_KEY=clave-invalida python src/motor.py "¿Cuánto debo de este mes?"
+ERROR motor: error de la API (credenciales): API key inválida o ausente
+{
+  "error": {
+    "tipo": "credenciales",
+    "detalle": "API key inválida o ausente",
+    "intentos": 1
+  },
+  "tokens": {
+    "entrada": 0,
+    "salida": 0
+  },
+  "costo_usd": 0.0,
+  "costo_referencia_usd": 0.0,
+  "latencia_ms": 63.2
+}
