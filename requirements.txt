@@ -1,5 +1,9 @@
 anthropic==2.24.0
+chromadb==1.5.9
 openai==3.74.1
 pydantic==2.14.4
 pytest==9.2.0
 python-dotenv==1.2.4
+rank-bm25==0.2.2
+# chromadb 1.5.9 todavía no anda con tokenizers 1.x (falla enable_truncation)
+tokenizers==0.22.2

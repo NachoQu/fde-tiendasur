@@ -1,0 +1,40 @@
+$ python src/rag.py responder "¿Cuál es el alias para pagar la cuota por transferencia?"
+{
+  "salida": {
+    "categoria": "medio_pago",
+    "respuesta_sugerida": "El alias para pagar por transferencia es TIENDASUR.COBROS. Recordá poner tu número de cliente (CLI-0042) en el concepto.",
+    "requiere_humano": false,
+    "confianza": 1.0
+  },
+  "intentos": 1,
+  "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "tokens": {
+    "entrada": 1320,
+    "salida": 209
+  },
+  "costo_usd": 0.0,
+  "costo_referencia_usd": 0.000647,
+  "latencia_ms": 4107.3,
+  "fuentes": [
+    {
+      "documento": "medios_de_pago",
+      "seccion": "Transferencia bancaria / Efectivo en caja",
+      "fragmento_id": "medios_de_pago#01"
+    },
+    {
+      "documento": "vencimientos_y_recargos",
+      "seccion": "Fecha de vencimiento / Recargo por pago fuera de término / Cómo consultar el saldo",
+      "fragmento_id": "vencimientos_y_recargos#01"
+    },
+    {
+      "documento": "medios_de_pago",
+      "seccion": "Efectivo en caja / Tarjeta de débito y crédito / Pagos no aceptados",
+      "fragmento_id": "medios_de_pago#02"
+    },
+    {
+      "documento": "planes_y_aumentos",
+      "seccion": "Planes vigentes / Aumento de cuotas de marzo 2027 / Productos con precio en cuotas",
+      "fragmento_id": "planes_y_aumentos#01"
+    }
+  ]
+}

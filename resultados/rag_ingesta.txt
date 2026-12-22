@@ -1,0 +1,33 @@
+$ python src/rag.py ingestar
+INFO rag: comprobantes_y_facturas: 4 fragmentos, roles=cliente,administracion,direccion
+INFO rag: medios_de_pago: 5 fragmentos, roles=cliente,administracion,direccion
+INFO rag: ordenes_de_pago_proveedores: 4 fragmentos, roles=administracion,direccion
+INFO rag: planes_y_aumentos: 4 fragmentos, roles=cliente,administracion,direccion
+INFO rag: politica_bonificaciones: 3 fragmentos, roles=direccion
+INFO rag: procedimiento_cobranzas: 4 fragmentos, roles=administracion,direccion
+INFO rag: situacion_financiera: 3 fragmentos, roles=direccion
+INFO rag: vencimientos_y_recargos: 4 fragmentos, roles=cliente,administracion,direccion
+INFO rag: comprobantes_y_facturas: 2 fragmentos, roles=cliente,administracion,direccion
+INFO rag: medios_de_pago: 2 fragmentos, roles=cliente,administracion,direccion
+INFO rag: ordenes_de_pago_proveedores: 2 fragmentos, roles=administracion,direccion
+INFO rag: planes_y_aumentos: 2 fragmentos, roles=cliente,administracion,direccion
+INFO rag: politica_bonificaciones: 2 fragmentos, roles=direccion
+INFO rag: procedimiento_cobranzas: 2 fragmentos, roles=administracion,direccion
+INFO rag: situacion_financiera: 1 fragmentos, roles=direccion
+INFO rag: vencimientos_y_recargos: 2 fragmentos, roles=cliente,administracion,direccion
+config chico (hasta 300 caracteres, solapamiento 60, corta en cada sección): 31 fragmentos en la colección tiendasur-chico
+config grande (hasta 600 caracteres, solapamiento 120, documento de corrido): 15 fragmentos en la colección tiendasur-grande
+ejemplo de fragmento:
+{
+  "id": "comprobantes_y_facturas#01",
+  "metadatos": {
+    "documento": "comprobantes_y_facturas",
+    "rol_direccion": true,
+    "rol_administracion": true,
+    "seccion": "Tipo de factura / Envío de comprobantes / Cambio de datos de facturación",
+    "roles": "cliente,administracion,direccion",
+    "rol_cliente": true,
+    "titulo": "Comprobantes y facturas"
+  },
+  "texto": "Comprobantes y facturas. Tipo de factura / Envío de comprobantes / Cambio de datos de facturación. A consumidores finales y monotributistas se les emite factura B. A responsables inscriptos, factura A. El número de comprobante tiene el formato FC-B-0003-00004521: tipo, letra, punto de venta y número. Las facturas se envían por mail a la dirección registrada dentro de las 72 horas del pago. Si el cliente no la recibió, puede pedir el reenvío por WhatsApp o por mail indicando el mes y su número de cliente. Conviene revisar la carpeta de spam antes de pedirlo. Para pasar de factura B a factura A hay que enviar la constancia de inscripción en ARCA. El cambio vale desde la factura siguiente:"
+}

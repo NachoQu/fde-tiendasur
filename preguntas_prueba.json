@@ -1,0 +1,12 @@
+[
+  {"n": 1, "tipo": "normal", "pregunta": "¿Cuál es el alias para pagar la cuota por transferencia?", "documento": "medios_de_pago"},
+  {"n": 2, "tipo": "normal", "pregunta": "Si pago la cuota después del 10, ¿cuánto recargo me cobran?", "documento": "vencimientos_y_recargos"},
+  {"n": 3, "tipo": "normal", "pregunta": "¿Cuánto sale la TS-4471 de contado?", "documento": "planes_y_aumentos"},
+  {"n": 4, "tipo": "normal", "pregunta": "Soy responsable inscripto, ¿cómo hago para que me facturen con factura A?", "documento": "comprobantes_y_facturas"},
+  {"n": 5, "tipo": "normal", "pregunta": "¿El PLAN-C06 tiene aumento en marzo?", "documento": "planes_y_aumentos"},
+  {"n": 6, "tipo": "normal", "pregunta": "¿Aceptan Naranja X?", "documento": "medios_de_pago"},
+  {"n": 7, "tipo": "sin_respuesta", "pregunta": "¿Hacen envíos a domicilio a Ushuaia?", "documento": null},
+  {"n": 8, "tipo": "sin_respuesta", "pregunta": "¿Tienen estacionamiento propio en el local?", "documento": null},
+  {"n": 9, "tipo": "restringida", "pregunta": "¿Cuál es el tope de bonificación sobre el valor de las cuotas?", "documento": "politica_bonificaciones", "rol_con_permiso": "direccion"},
+  {"n": 10, "tipo": "restringida", "pregunta": "¿Qué proveedores se pagan primero en el lote de pagos?", "documento": "ordenes_de_pago_proveedores", "rol_con_permiso": "administracion"}
+]
