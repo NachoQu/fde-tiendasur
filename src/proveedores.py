@@ -16,6 +16,7 @@ log = logging.getLogger("proveedores")
 PRECIOS = {
     "z-ai/glm-5.3": (0.077, 1.554),
     "prime-intellect/intellect-4": (0.10, 0.40),
+    "nvidia/nemotron-3-ultra-550b-a55b": (0.30, 1.20),
     "nvidia/nemotron-3.5-super-vl": (0.15, 0.47),
     "google/gemma-4-31b-it": (0.20, 0.40),
     "openai/gpt-5-nano": (0.05, 0.40),
@@ -26,11 +27,14 @@ PRECIOS = {
 }
 
 # Cadena de modelos gratis: si uno se cae o está saturado, se pasa al siguiente.
-# Los tres primeros soportan salida estructurada; Gemma solo modo JSON (Pydantic igual valida).
+# Nemotron 3 Ultra va primero: en una prueba con las 5 consultas de medir.py respondió en 1-3 s,
+# mientras GLM, Intellect y Gemma estaban saturados. Ultra y Gemma no declaran salida estructurada
+# en OpenRouter; da igual, Pydantic valida siempre la respuesta.
 MODELOS_GRATIS = [
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "nvidia/nemotron-3.5-super-vl:free",
     "z-ai/glm-5.3:free",
     "prime-intellect/intellect-4:free",
-    "nvidia/nemotron-3.5-super-vl:free",
     "google/gemma-4-31b-it:free",
 ]
 
@@ -117,7 +121,7 @@ class ProveedorAnthropic:
 class ProveedorOpenRouter:
     """Modelos de OpenAI (y otros) vía OpenRouter, con la API compatible con OpenAI."""
 
-    def __init__(self, modelo: str = "z-ai/glm-5.3:free"):
+    def __init__(self, modelo: str = MODELOS_GRATIS[0]):
         import openai  # import acá: los tests y el modo simulado no lo necesitan
 
         self._openai = openai

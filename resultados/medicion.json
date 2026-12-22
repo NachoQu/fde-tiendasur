@@ -4,94 +4,94 @@
     "consulta": "Hola, quería saber cuánto debo de este mes y cuándo vence.",
     "salida": {
       "categoria": "saldo",
-      "respuesta_sugerida": "Hola, ¿cómo estás? Para decirte cuánto debés este mes y cuándo vence, administración va a chequear tu cuenta corriente y te confirma los datos en breve.",
+      "respuesta_sugerida": "Hola! Para pasarte el monto exacto que debés este mes y la fecha de vencimiento, se lo confirmo a administración y te aviso apenas tenga la info.",
       "requiere_humano": false,
-      "confianza": 0.98
+      "confianza": 0.95
     },
     "intentos": 1,
-    "modelo": "nvidia/nemotron-3.5-super-vl:free",
+    "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free",
     "tokens": {
       "entrada": 376,
-      "salida": 892
+      "salida": 222
     },
     "costo_usd": 0.0,
-    "costo_referencia_usd": 0.000476,
-    "latencia_ms": 15560.1
+    "costo_referencia_usd": 0.000379,
+    "latencia_ms": 2203.7
   },
   {
     "n": 2,
     "consulta": "Me pueden reenviar la factura de noviembre? No me llegó al mail.",
     "salida": {
       "categoria": "comprobante",
-      "respuesta_sugerida": "Hola, te reenviamos la factura de noviembre a tu casilla de correo. Si no te llega en unos minutos, avisanos y lo revisamos.",
+      "respuesta_sugerida": "¡Hola! Sin problema, le reenviamos la factura de noviembre a esta misma casilla. Si no la ve en bandeja de entrada, revise spam o promociones.",
       "requiere_humano": false,
       "confianza": 0.98
     },
     "intentos": 1,
-    "modelo": "nvidia/nemotron-3.5-super-vl:free",
+    "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free",
     "tokens": {
       "entrada": 374,
-      "salida": 551
+      "salida": 159
     },
     "costo_usd": 0.0,
-    "costo_referencia_usd": 0.000315,
-    "latencia_ms": 7658.6
+    "costo_referencia_usd": 0.000303,
+    "latencia_ms": 1803.1
   },
   {
     "n": 3,
     "consulta": "¿Se puede pagar con transferencia o tiene que ser en efectivo?",
     "salida": {
       "categoria": "medio_pago",
-      "respuesta_sugerida": "¡Hola! Se puede pagar con transferencia, no tiene que ser necesariamente en efectivo. Si querés, te pasamos los datos de la cuenta para que hagas la transferencia.",
+      "respuesta_sugerida": "Se puede pagar tanto con transferencia como en efectivo; administración te pasa los datos de la cuenta para la transferencia si la preferís.",
       "requiere_humano": false,
       "confianza": 0.95
     },
     "intentos": 1,
-    "modelo": "nvidia/nemotron-3.5-super-vl:free",
+    "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free",
     "tokens": {
       "entrada": 372,
-      "salida": 625
+      "salida": 158
     },
     "costo_usd": 0.0,
-    "costo_referencia_usd": 0.00035,
-    "latencia_ms": 8832.8
+    "costo_referencia_usd": 0.000301,
+    "latencia_ms": 2139.9
   },
   {
     "n": 4,
     "consulta": "che lo de la cuota y lo otro que me dijeron el otro día, al final cómo queda? porque no entiendo nada",
     "salida": {
-      "categoria": "otra",
-      "respuesta_sugerida": "Hola! Desde administración vamos a revisar tu consulta sobre la cuota y lo que te comentaron el otro día, y te respondemos a la brevedad con la información exacta.",
+      "categoria": "aumento_cuota",
+      "respuesta_sugerida": "Hola! Para poder explicarte bien cómo quedó lo de la cuota y lo otro que te comentaron, necesitamos que administración revise tu cuenta. En breve te contactamos con el detalle.",
       "requiere_humano": true,
       "confianza": 0.45
     },
     "intentos": 1,
-    "modelo": "nvidia/nemotron-3.5-super-vl:free",
+    "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free",
     "tokens": {
       "entrada": 385,
-      "salida": 927
+      "salida": 365
     },
     "costo_usd": 0.0,
-    "costo_referencia_usd": 0.000493,
-    "latencia_ms": 12473.5
+    "costo_referencia_usd": 0.000553,
+    "latencia_ms": 5705.8
   },
   {
     "n": 5,
     "consulta": "¿Me recomiendan alguna buena pizzería por la zona?",
     "salida": {
       "categoria": "otra",
-      "respuesta_sugerida": "Hola! En administración no manejamos recomendaciones de comercios, así que no te puedo ayudar con pizzerías. Si tenés alguna consulta sobre tu cuenta, saldo o pagos, quedamos a tu disposición.",
+      "respuesta_sugerida": "¡Hola! Desde administración no tenemos info sobre pizzerías de la zona, pero podés preguntar en el grupo de vecinos o en Maps. ¿Hay algo en lo que te podamos ayudar con tu cuenta?",
       "requiere_humano": true,
-      "confianza": 1.0
+      "confianza": 0.98
     },
     "intentos": 1,
-    "modelo": "nvidia/nemotron-3.5-super-vl:free",
+    "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free",
     "tokens": {
       "entrada": 372,
-      "salida": 560
+      "salida": 169
     },
     "costo_usd": 0.0,
-    "costo_referencia_usd": 0.000319,
-    "latencia_ms": 8809.8
+    "costo_referencia_usd": 0.000314,
+    "latencia_ms": 1447.9
   }
 ]

@@ -59,7 +59,7 @@ resultados/       salida de la última medición
 - **Errores de la API:** límite de uso, credenciales, falta de conexión o error del servidor
   vuelven como `{"error": {"tipo": "limite_de_uso" | "credenciales" | "sin_conexion" | "api_5xx", ...}}`.
 - **Un modelo gratis se cae o está saturado:** el motor pasa al siguiente de la cadena
-  (`MODELOS_GRATIS` en `proveedores.py`: GLM 5.3, Intellect 4, Nemotron 3.5 y Gemma 4). Si se
+  (`MODELOS_GRATIS` en `proveedores.py`: Nemotron 3 Ultra, Nemotron 3.5, GLM 5.3, Intellect 4 y Gemma 4). Si se
   caen todos, devuelve `{"error": {"tipo": "todos_los_modelos_fallaron", "detalle": "<cada modelo y su error>"}}`.
   Con credenciales inválidas no prueba otros: la clave es la misma.
 - **Rechazo del modelo:** vuelve `{"error": {"tipo": "rechazo"}}`.
