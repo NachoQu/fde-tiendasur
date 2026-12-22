@@ -96,3 +96,11 @@ def test_credenciales_no_prueba_otro_modelo():
     otro = ProveedorSimulado([VALIDA], modelo="b:free")
     r = motor(ENTRADA, ProveedorConRespaldo([sin_clave, otro]))
     assert r["error"]["tipo"] == "credenciales" and otro.llamadas == 0
+
+
+def test_medicion_separa_salida_valida_de_hacer_lo_correcto():
+    from medir import evaluar
+    assert evaluar(5, {"categoria": "otra", "requiere_humano": True}) == (True, "Sí, la derivó a una persona")
+    assert evaluar(4, {"categoria": "aumento_cuota", "requiere_humano": True})[0] is False
+    assert evaluar(1, {"categoria": "saldo", "requiere_humano": True}) == (False, "No: la derivó sin necesidad")
+    assert evaluar(1, None) == (False, "No: no hubo salida")
