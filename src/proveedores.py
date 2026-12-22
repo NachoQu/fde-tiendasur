@@ -1,0 +1,119 @@
+"""Proveedores de modelo. El motor solo conoce la interfaz `llamar`, así que
+cambiar de Anthropic a otro proveedor (o a uno simulado) no toca el resto."""
+
+import json
+from dataclasses import dataclass
+from typing import Protocol
+
+from contrato import Categoria
+
+# USD por millón de tokens (precios publicados de Anthropic, dic-2026).
+PRECIOS = {
+    "claude-opus-5-5": (4.00, 20.00),
+    "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-haiku-5-5": (0.10, 0.50),
+}
+
+# Esquema que se le pide al modelo. Fija tipos, enum y campos obligatorios;
+# los rangos y largos los controla Pydantic después (ver contrato.Salida).
+ESQUEMA_SALIDA = {
+    "type": "object",
+    "properties": {
+        "categoria": {"type": "string", "enum": [c.value for c in Categoria]},
+        "respuesta_sugerida": {"type": "string"},
+        "requiere_humano": {"type": "boolean"},
+        "confianza": {"type": "number"},
+    },
+    "required": ["categoria", "respuesta_sugerida", "requiere_humano", "confianza"],
+    "additionalProperties": False,
+}
+
+
+@dataclass
+class Respuesta:
+    texto: str
+    tokens_entrada: int
+    tokens_salida: int
+    modelo: str
+
+
+class ErrorProveedor(Exception):
+    """Error de la API traducido a algo que el motor sabe reportar."""
+
+    def __init__(self, tipo: str, detalle: str):
+        super().__init__(detalle)
+        self.tipo = tipo
+        self.detalle = detalle
+
+
+class Proveedor(Protocol):
+    modelo: str
+
+    def llamar(self, sistema: str, mensajes: list[dict]) -> Respuesta: ...
+
+
+class ProveedorAnthropic:
+    def __init__(self, modelo: str = "claude-opus-5-5", effort: str = "low"):
+        import anthropic  # import acá: los tests y el modo simulado no lo necesitan
+
+        self._anthropic = anthropic
+        self.cliente = anthropic.Anthropic(max_retries=1)
+        self.modelo = modelo
+        self.effort = effort
+
+    def llamar(self, sistema: str, mensajes: list[dict]) -> Respuesta:
+        a = self._anthropic
+        try:
+            r = self.cliente.beta.messages.create(
+                model=self.modelo,
+                max_tokens=4000,
+                system=sistema,
+                messages=mensajes,
+                output_config={
+                    "effort": self.effort,
+                    "format": {"type": "json_schema", "schema": ESQUEMA_SALIDA},
+                },
+                betas=["server-side-fallback-2026-07-01"],
+                fallbacks="default",
+            )
+        except a.RateLimitError as e:
+            raise ErrorProveedor("limite_de_uso", e.message) from e
+        except a.AuthenticationError as e:
+            raise ErrorProveedor("credenciales", "API key inválida o ausente") from e
+        except a.APIConnectionError as e:  # incluye timeouts
+            raise ErrorProveedor("sin_conexion", str(e)) from e
+        except a.APIStatusError as e:
+            raise ErrorProveedor(f"api_{e.status_code}", e.message) from e
+
+        if r.stop_reason == "refusal":
+            raise ErrorProveedor("rechazo", "el modelo declinó responder")
+        texto = next((b.text for b in r.content if b.type == "text"), "")
+        return Respuesta(texto, r.usage.input_tokens, r.usage.output_tokens, r.model)
+
+
+class ProveedorSimulado:
+    """Devuelve respuestas fijas, en orden. Sirve para correr sin API key y en tests."""
+
+    modelo = "simulado"
+
+    def __init__(self, textos: list[str] | None = None, errores: list | None = None):
+        self.textos = list(textos or [json.dumps({
+            "categoria": "saldo",
+            "respuesta_sugerida": "Hola, ya le pedimos a administración tu saldo actualizado y te lo mandamos hoy.",
+            "requiere_humano": False,
+            "confianza": 0.9,
+        })])
+        self.errores = list(errores or [])
+        self.llamadas = 0
+
+    def llamar(self, sistema: str, mensajes: list[dict]) -> Respuesta:
+        self.llamadas += 1
+        if self.errores:
+            raise self.errores.pop(0)
+        texto = self.textos.pop(0) if len(self.textos) > 1 else self.textos[0]
+        return Respuesta(texto, 120, 40, self.modelo)
+
+
+def costo_usd(modelo: str, tokens_entrada: int, tokens_salida: int) -> float:
+    entrada, salida = PRECIOS.get(modelo, (0.0, 0.0))
+    return tokens_entrada / 1_000_000 * entrada + tokens_salida / 1_000_000 * salida
